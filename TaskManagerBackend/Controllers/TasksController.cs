@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskManagerBackend.Data;
 using TaskManagerBackend.Models;
+using TaskManagerBackend.Handler;
 
 namespace TaskManagerBackend.Controllers;
 
@@ -10,10 +11,12 @@ namespace TaskManagerBackend.Controllers;
 public class TasksController : ControllerBase
 {
     private readonly TaskContext _context;
+    private readonly Handler.Handler _handler;
 
-    public TasksController(TaskContext context)
+    public TasksController(TaskContext context, Handler.Handler handler)
     {
         _context = context;
+        _handler = handler;
     }
 
     // GET /api/tasks
@@ -67,5 +70,32 @@ public class TasksController : ControllerBase
         _context.Tasks.Remove(existing);
         await _context.SaveChangesAsync();
         return NoContent();
+    }
+
+    // PATCH /api/tasks/{id}
+    [HttpPatch("bulk-status")]
+    public async Task<IActionResult> BulkUpdateToDone(BulkUpdateDTO data)
+    {
+        try
+        {
+            return Ok(_handler.BulkUpdateHandler(data));
+        }
+        catch(KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception e)
+        {
+            // log ex.Message
+            return Problem("Something went wrong", statusCode: 500, title: "Error");
+            //throw new Exception("Something went wrong");
+        }
+
+        //var existing = await _context.Tasks.FindAsync(id);
+        //if (existing == null) return NotFound();
+
+        //_context.Tasks.Remove(existing);
+        //await _context.SaveChangesAsync();
+        //return NoContent();
     }
 }

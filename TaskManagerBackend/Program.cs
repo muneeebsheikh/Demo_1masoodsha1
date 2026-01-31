@@ -1,13 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using TaskManagerBackend.Data;
+using TaskManagerBackend.Handler;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // SQLite DB (file)
 builder.Services.AddDbContext<TaskContext>(options =>
     options.UseSqlite("Data Source=./data/appdb.db"));
-
+builder.Services.AddKeyedTransient<Handler>("Handler");
 // Controllers + enum as string for JSON
 builder.Services.AddControllers()
     .AddJsonOptions(opts =>
